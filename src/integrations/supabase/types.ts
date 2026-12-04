@@ -22,6 +22,7 @@ export type Database = {
           id: string
           path: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_email: string
@@ -43,6 +44,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -66,6 +68,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -85,6 +88,7 @@ export type Database = {
           id: string
           senior_id: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           alert_id?: string | null
@@ -114,6 +118,7 @@ export type Database = {
           senior_id: string
           senior_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           guardian_id: string
@@ -147,6 +152,7 @@ export type Database = {
           senior_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           guardian_id: string
@@ -197,6 +203,7 @@ export type Database = {
           subject: string | null
           to_address: string | null
         }
+        ComputedFields: never
         Insert: {
           body_preview?: string | null
           created_at?: string
@@ -225,7 +232,7 @@ export type Database = {
       }
       profiles: {
         Row: {
-          challenge_stats: Json
+          challenge_stats: NonNullable<Json>
           created_at: string
           family_code_word_ciphertext: string | null
           family_code_word_first_letter: string | null
@@ -237,12 +244,13 @@ export type Database = {
           id: string
           invite_code: string | null
           invite_code_created_at: string
-          quiz_progress: Json
+          quiz_progress: NonNullable<Json>
           role: string
-          ssn_shield_progress: Json
+          ssn_shield_progress: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          challenge_stats?: Json
+          challenge_stats?: NonNullable<Json>
           created_at?: string
           family_code_word_ciphertext?: string | null
           family_code_word_first_letter?: string | null
@@ -254,12 +262,12 @@ export type Database = {
           id: string
           invite_code?: string | null
           invite_code_created_at?: string
-          quiz_progress?: Json
+          quiz_progress?: NonNullable<Json>
           role: string
-          ssn_shield_progress?: Json
+          ssn_shield_progress?: NonNullable<Json>
         }
         Update: {
-          challenge_stats?: Json
+          challenge_stats?: NonNullable<Json>
           created_at?: string
           family_code_word_ciphertext?: string | null
           family_code_word_first_letter?: string | null
@@ -271,9 +279,9 @@ export type Database = {
           id?: string
           invite_code?: string | null
           invite_code_created_at?: string
-          quiz_progress?: Json
+          quiz_progress?: NonNullable<Json>
           role?: string
-          ssn_shield_progress?: Json
+          ssn_shield_progress?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -285,6 +293,7 @@ export type Database = {
           user_id: string
           was_correct: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -325,6 +334,7 @@ export type Database = {
           scam_category: string
           times_shown: number
         }
+        ComputedFields: never
         Insert: {
           answer_a: string
           answer_b: string
@@ -367,6 +377,7 @@ export type Database = {
           senior_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           guardian_id: string
@@ -423,7 +434,7 @@ export type Database = {
           handled_by_name: string | null
           handled_note: string | null
           id: string
-          scam_flags: Json
+          scam_flags: NonNullable<Json>
           scam_flags_es: Json | null
           scam_links: Json | null
           scam_score: number
@@ -433,6 +444,7 @@ export type Database = {
           senior_viewed_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           ai_recommendation?: string | null
           ai_recommendation_es?: string | null
@@ -446,7 +458,7 @@ export type Database = {
           handled_by_name?: string | null
           handled_note?: string | null
           id?: string
-          scam_flags?: Json
+          scam_flags?: NonNullable<Json>
           scam_flags_es?: Json | null
           scam_links?: Json | null
           scam_score?: number
@@ -469,7 +481,7 @@ export type Database = {
           handled_by_name?: string | null
           handled_note?: string | null
           id?: string
-          scam_flags?: Json
+          scam_flags?: NonNullable<Json>
           scam_flags_es?: Json | null
           scam_links?: Json | null
           scam_score?: number
@@ -508,6 +520,7 @@ export type Database = {
           unreached_by_name: string | null
           urgent: boolean
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           acknowledged_by?: string | null
@@ -555,6 +568,7 @@ export type Database = {
           lives_alone: string
           senior_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           has_trusted_person: string
@@ -587,9 +601,9 @@ export type Database = {
     }
     Functions: {
       acknowledge_sos: { Args: { _id: string }; Returns: undefined }
-      admin_get_stats: { Args: never; Returns: Json }
+      admin_get_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_list_audit: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           action: string
           admin_email: string
@@ -599,7 +613,7 @@ export type Database = {
         }[]
       }
       admin_list_guardians: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -608,7 +622,7 @@ export type Database = {
         }[]
       }
       admin_list_messages: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           channel: string
           content_preview: string
@@ -622,7 +636,7 @@ export type Database = {
         }[]
       }
       admin_list_seniors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -632,7 +646,7 @@ export type Database = {
         }[]
       }
       admin_list_sos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
@@ -641,7 +655,7 @@ export type Database = {
         }[]
       }
       admin_list_sponsor_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -652,7 +666,7 @@ export type Database = {
         }[]
       }
       admin_list_sponsor_requests_all: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -662,18 +676,24 @@ export type Database = {
           is_test: boolean
         }[]
       }
-      admin_list_test_accounts: { Args: never; Returns: string[] }
+      admin_list_test_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       admin_log_view: { Args: { _path: string }; Returns: undefined }
       admin_set_test_account: {
         Args: { _is_test: boolean; _user_id: string }
         Returns: undefined
       }
       claim_sos: { Args: { _id: string }; Returns: undefined }
-      delete_my_account: { Args: never; Returns: undefined }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       find_user_id_by_email: { Args: { _email: string }; Returns: string }
-      gen_invite_code: { Args: never; Returns: string }
+      gen_invite_code: { Args: Record<PropertyKey, never>; Returns: string }
       get_guardian_activity_feed: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           action_type: string
           alert_id: string
@@ -685,7 +705,7 @@ export type Database = {
         }[]
       }
       get_linked_seniors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           first_name: string
           id: string
@@ -693,7 +713,7 @@ export type Database = {
         }[]
       }
       get_my_guardians: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           guardian_id: string
@@ -705,7 +725,7 @@ export type Database = {
         }[]
       }
       get_pending_guardian_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -714,7 +734,7 @@ export type Database = {
         }[]
       }
       guardian_notice_display_name: { Args: { _name: string }; Returns: string }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_guardian_of: { Args: { _senior: string }; Returns: boolean }
       link_guardian_by_code: {
         Args: { _code: string; _label: string }
@@ -735,7 +755,7 @@ export type Database = {
           handled_by_name: string | null
           handled_note: string | null
           id: string
-          scam_flags: Json
+          scam_flags: NonNullable<Json>
           scam_flags_es: Json | null
           scam_links: Json | null
           scam_score: number
@@ -752,14 +772,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      purge_old_email_content: { Args: never; Returns: undefined }
+      purge_old_email_content: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       record_scam_alert_view: {
         Args: { _alert_id: string; _message?: string; _reply_key?: string }
         Returns: undefined
       }
-      request_money_check: { Args: never; Returns: number }
+      request_money_check: { Args: Record<PropertyKey, never>; Returns: number }
       request_sos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           acknowledged_at: string | null
           acknowledged_by: string | null
