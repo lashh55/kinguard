@@ -7,6 +7,7 @@ import type { HandledScam } from "@/lib/scamStatus";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScamLinkAddresses } from "@/components/ScamLinkAddresses";
 import type { ScamLink } from "@/lib/scamEmailRules";
+import { ScamRepeatContact } from "@/components/ScamRepeatContact";
 
 export type ScanAlert = HandledScam & {
   id: string;
@@ -106,6 +107,7 @@ export function ScamAlertResult({ alert, receipts, onClose, onViewed }: {
       <ScanDetails alert={alert} />
       <ScamHandledStatus alert={alert} />
       <GuardianScanStatus receipts={receipts} />
+      <ScamRepeatContact key={alert.id} alertId={alert.id} />
       {error && <p role="alert">{lang === "es" ? "No se pudo guardar. La alerta seguirá disponible." : "Could not save. Your alert will stay available."}</p>}
       <Button size="lg" className="min-h-14 text-lg" onClick={onClose}>{lang === "es" ? "Cerrar" : "Close"}</Button>
     </DialogContent>

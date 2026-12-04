@@ -26,3 +26,4 @@
 - Faith setup steps live in src/lib/helper/setupGuide.ts (EN+ES) and are injected into the system prompt with the signed-in role only; keep button names in sync with the real pages.
 - Parse email destinations with htmlparser2 independently of model output; persist them in scam_links, render non-clickable full addresses in shared scam results, and clear them with purged message content to preserve privacy retention.
 - Apply seasonal enrollment warnings and prize-fee high-risk floors in the shared analyzer so pasted messages and forwarded emails follow the same rules.
+- Store optional repeat-contact responses separately from guardian-readable scans, with owner-only read access and a self-scoped answer RPC; the shared senior-result question saves only a boolean and date without content or notifications.

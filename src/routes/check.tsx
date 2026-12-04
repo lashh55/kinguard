@@ -14,6 +14,7 @@ import copyEmailIcon from "@/assets/kinguard-check-copy-email.webp.asset.json";
 import checkNowIcon from "@/assets/kinguard-nav-check.webp.asset.json";
 import { ScamLinkAddresses } from "@/components/ScamLinkAddresses";
 import type { ScamLink } from "@/lib/scamEmailRules";
+import { ScamRepeatContact } from "@/components/ScamRepeatContact";
 
 export const Route = createFileRoute("/check")({
   head: () => pageHead("Check a suspicious message", "Check suspicious texts and emails with KinGuard and review scam risk and safety recommendations."),
@@ -43,6 +44,7 @@ function CheckScreen() {
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [resultAlertId, setResultAlertId] = useState<string | null>(null);
 
   const FORWARD_EMAIL = "check@check.getkinguard.com";
   const channel = "manual";
@@ -50,13 +52,13 @@ function CheckScreen() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim()) return;
-    setBusy(true); setErr(null); setResult(null);
+    setBusy(true); setErr(null); setResult(null); setResultAlertId(null);
     try {
       const r = await analyzeScam({ data: { content, channel } });
       setResult(r);
       track("suspicious_message_checked", { channel, score: r.score, scam_type: r.type, ssn_requested: r.ssn_requested });
       if (profile) {
-        await supabase.from("scam_alerts").insert({
+        const { data: savedAlert } = await supabase.from("scam_alerts").insert({
           senior_id: profile.id,
           channel: r.ssn_requested ? "ssn_request" : channel,
           content_preview: content.slice(0, 200),
@@ -70,7 +72,8 @@ function CheckScreen() {
           ai_recommendation_es: r.recommendation_es,
           ai_urgency: r.urgency,
           status: "flagged",
-        });
+        }).select("id").single();
+        if (savedAlert) setResultAlertId(savedAlert.id);
       }
     } catch (e: any) {
       if (String(e?.message).includes("DAILY_LIMIT")) { setErr(lang === "es" ? "Llegó al límite de hoy. Intente de nuevo mañana." : "You've reached today's limit. Try again tomorrow."); return; }
@@ -228,6 +231,8 @@ function CheckScreen() {
             <button className="btn-base btn-safe" onClick={() => toast(t("✅ Marked as safe"))}>{t("Mark as Safe")}</button>
             <button className="btn-base btn-primary" onClick={() => toast(t("✅ Sender blocked"))}>{t("Block This Sender")}</button>
           </div>
+
+          {resultAlertId && <ScamRepeatContact key={resultAlertId} alertId={resultAlertId} />}
 
           <Link to="/dashboard" className="btn-base btn-outline w-full">{t("← Back to dashboard")}</Link>
         </section>

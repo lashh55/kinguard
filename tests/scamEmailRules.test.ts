@@ -1,5 +1,22 @@
 import { describe, expect, it } from "bun:test";
-import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, seasonalWarnings } from "../src/lib/scamEmailRules";
+import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, personalDetailsWarning, seasonalWarnings } from "../src/lib/scamEmailRules";
+
+describe("personal details are warning signs, not trust signs", () => {
+  for (const phrase of ["we already have your information", "Your name is Alex. Your age: 72. Your address: 10 Example Street", "Ya tenemos su información", "Su nombre es Alex. Usted tiene 72 años. Su dirección: Calle Ejemplo"]) {
+    it(`detects personal-detail claims: ${phrase}`, () => {
+      expect(personalDetailsWarning(phrase)).toBe(true);
+      const result = applySeasonalRules({ score: 80, urgency: "high", flags: [], flags_es: [] }, phrase);
+      expect(result.score).toBe(80);
+      expect(result.flags).toHaveLength(1);
+      expect(result.flags_es).toHaveLength(1);
+      expect(JSON.stringify(result.flags)).not.toContain("Alex");
+      expect(JSON.stringify(result.flags_es)).not.toContain("Alex");
+    });
+  }
+  it("does not flag unrelated delivery wording", () => {
+    expect(personalDetailsWarning("Your order will arrive tomorrow.")).toBe(false);
+  });
+});
 
 describe("seasonal enrollment warnings", () => {
   for (const phrase of ["open enrollment", "Medicare plan", "benefits card", "free rebate", "medical discount card"]) {

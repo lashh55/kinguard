@@ -56,11 +56,16 @@ export function seasonalWarnings(content: string) {
   return { enrollment, sensitiveRequest, prizeFee: prize && fee && paymentRequest };
 }
 
+export function personalDetailsWarning(content: string): boolean {
+  return /(?:we|i)\s+(?:already\s+)?(?:have|know|hold)\s+(?:all\s+)?your\s+(?:personal\s+)?(?:information|details|name|age|address)|(?:your\s+(?:name|age|address)\s*(?:is|:)|you\s+are\s+\d{1,3}\s+years\s+old|you\s+live\s+at)|(?:ya\s+)?(?:tenemos|tengo|conocemos|conozco|sabemos|s[eé])\s+(?:toda\s+)?su\s+(?:informaci[oó]n|datos|nombre|edad|direcci[oó]n)|su\s+(?:nombre|edad|direcci[oó]n)\s*(?:es|:)|usted\s+(?:tiene\s+\d{1,3}\s+a[nñ]os|vive\s+en)/i.test(content);
+}
+
 export function applySeasonalRules<T extends { score: number; urgency: "low" | "medium" | "high" | "critical"; flags: string[]; flags_es: string[] }>(result: T, content: string): Omit<T, "urgency"> & { urgency: "low" | "medium" | "high" | "critical" } {
   const signals = seasonalWarnings(content);
   const flags = [...result.flags];
   const flags_es = [...result.flags_es];
   const add = (en: string, es: string) => { flags.push(en); flags_es.push(es); };
+  if (personalDetailsWarning(content)) add("⚠️ Knowing your personal details is not proof of identity. Scammers can buy lists. Hang up and call the real number yourself.", "⚠️ Conocer sus datos personales no prueba la identidad de quien lo contacta. Los estafadores pueden comprar listas. Cuelgue y llame usted mismo al número real.");
   if (signals.enrollment) add("⚠️ Health-plan or Medicare enrollment wording: verify the offer through official sources.", "⚠️ Texto sobre inscripción en un plan de salud o Medicare: verifique la oferta con fuentes oficiales.");
   if (signals.sensitiveRequest) add("⚠️ Requests personal information or immediate sign-up. Do not share your Medicare number, Social Security number or bank information.", "⚠️ Pide información personal o inscripción inmediata. No comparta su número de Medicare, Seguro Social ni información bancaria.");
   if (signals.prizeFee) add("⚠️ Payment requested to receive a prize. A familiar company or charity name does not make it safe.", "⚠️ Pide un pago para recibir un premio. El nombre de una compañía o caridad conocida no lo hace seguro.");

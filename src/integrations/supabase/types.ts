@@ -501,6 +501,33 @@ export type Database = {
           },
         ]
       }
+      scam_repeat_contact_responses: {
+        Row: {
+          alert_id: string
+          answered_at: string
+          happened_before: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          alert_id: string
+          answered_at?: string
+          happened_before: boolean
+        }
+        Update: {
+          alert_id?: string
+          answered_at?: string
+          happened_before?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scam_repeat_contact_responses_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: true
+            referencedRelation: "scam_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sos_events: {
         Row: {
           acknowledged_at: string | null
@@ -685,6 +712,10 @@ export type Database = {
         Args: { _is_test: boolean; _user_id: string }
         Returns: undefined
       }
+      answer_scam_repeat_contact: {
+        Args: { _alert_id: string; _happened_before: boolean }
+        Returns: boolean
+      }
       claim_sos: { Args: { _id: string }; Returns: undefined }
       delete_my_account: {
         Args: Record<PropertyKey, never>
@@ -732,6 +763,10 @@ export type Database = {
           link_id: string
           relationship_label: string
         }[]
+      }
+      get_scam_repeat_contact_question: {
+        Args: { _alert_id: string }
+        Returns: boolean
       }
       guardian_notice_display_name: { Args: { _name: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
