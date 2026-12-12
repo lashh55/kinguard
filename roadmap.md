@@ -60,4 +60,4 @@
 
 - [x] Add exact bilingual Faith QR-code guidance and QR payment/verification/delivery warnings; 34 rule tests pass, real Faith replies verified EN/ES, build OK. No real forwarded-email delivery exercised; unpublished.
 
-- [ ] Protect quiz answer keys: signed-in safe question reads, server-side answer checking, admin-only writes, anonymous denial, and unchanged Knowledge Tree scoring.
+- [x] Protect quiz answer keys: signed-in safe question reads, server-side answer checking, admin-only writes and anonymous denial. Live test confirmed quiz loading, 0→1 Knowledge Tree score, no correct-answer field in network responses, and denied signed-out reads/non-admin writes; 36 tests pass and build OK.
