@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScreenShell } from "@/components/ScreenShell";
 import { notifyGuardianSOS, notifyGuardianScam } from "@/lib/guardianAlerts";
 import { normalizeStats } from "@/lib/badges";
+import { fetchQuizQuestions, submitQuizAnswer, type QuizAnswerResult, type QuizLetter, type QuizQuestion } from "@/lib/quiz";
 import { Button } from "@/components/ui/button";
 import { ScamAlertResult, GuardianScamCard, GuardianScanStatus, ScamHandledStatus, useScanReceipts, type ScanAlert } from "@/components/ScamAlertResult";
 import { scamBannerActive, type HandledScam } from "@/lib/scamStatus";
@@ -49,14 +50,6 @@ type Alert = HandledScam & {
   senior_viewed_at?: string | null;
 };
 
-type Question = {
-  id: string;
-  question_text: string;
-  answer_a: string; answer_b: string; answer_c: string; answer_d: string;
-  correct_answer: "a" | "b" | "c" | "d";
-  explanation: string;
-};
-
 const TIPS = [
   "The IRS will NEVER call you to demand immediate payment.",
   "No real company will ask you to pay with gift cards.",
@@ -86,8 +79,9 @@ function SeniorDashboard() {
   const { user, profile } = useAuth();
   const { t, lang } = useI18n();
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [question, setQuestion] = useState<QuizQuestion | null>(null);
+  const [picked, setPicked] = useState<QuizLetter | null>(null);
+  const [answerResult, setAnswerResult] = useState<QuizAnswerResult | null>(null);
   const [guardianCount, setGuardianCount] = useState<number>(0);
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   const receipts = useScanReceipts(profile?.id);
@@ -116,12 +110,8 @@ function SeniorDashboard() {
     (async () => {
       const weeks = Math.floor(Date.now() / (1000 * 60 * 60 * 24 * 14));
       const group = (weeks % 6) + 1;
-      const { data } = await supabase
-        .from("quiz_questions")
-        .select("id,question_text,answer_a,answer_b,answer_c,answer_d,correct_answer,explanation")
-        .eq("rotation_group", group)
-        .limit(1);
-      if (data?.[0]) setQuestion(data[0] as Question);
+      const { questions } = await fetchQuizQuestions(group, 1);
+      if (questions[0]) setQuestion(questions[0]);
     })();
     (async () => {
       const { data } = await supabase.rpc("get_my_guardians");
@@ -200,16 +190,17 @@ function SeniorDashboard() {
   const stats = normalizeStats(profile.challenge_stats);
   const streak = stats.current_streak_weeks;
 
-  const choose = async (letter: "a"|"b"|"c"|"d") => {
+  const choose = async (letter: QuizLetter) => {
     if (!question || picked) return;
     setPicked(letter);
-    const wasCorrect = letter === question.correct_answer;
-    track("quiz_answered", { question_id: question.id, was_correct: wasCorrect, source: "dashboard" });
-    await supabase.from("quiz_attempts").insert({
-      user_id: profile.id,
-      question_id: question.id,
-      was_correct: wasCorrect,
-    });
+    const { result, error } = await submitQuizAnswer(question.id, letter);
+    if (error || !result) {
+      setPicked(null);
+      toast.error(t("Something went wrong"));
+      return;
+    }
+    setAnswerResult(result);
+    track("quiz_answered", { question_id: question.id, was_correct: result.was_correct, source: "dashboard" });
   };
 
   return (
@@ -363,12 +354,11 @@ function SeniorDashboard() {
               {(["a","b","c","d"] as const).map((l) => {
                 const txt = t(question[`answer_${l}` as const]);
                 const isPicked = picked === l;
-                const isCorrect = l === question.correct_answer;
                 let style: React.CSSProperties = {};
-                if (picked) {
-                  if (isPicked && isCorrect) style = { background: "#2ECC71", color: "#fff" };
-                  else if (isPicked && !isCorrect) style = { background: "#E74C3C", color: "#fff" };
-                  else if (isCorrect) style = { background: "#2ECC71", color: "#fff", opacity: 0.85 };
+                if (answerResult && isPicked) {
+                  style = answerResult.was_correct
+                    ? { background: "#2ECC71", color: "#fff" }
+                    : { background: "#E74C3C", color: "#fff" };
                 }
                 return (
                   <button key={l} className="btn-base btn-sky w-full justify-start text-left" style={style} disabled={!!picked} onClick={() => choose(l)}>
@@ -377,10 +367,10 @@ function SeniorDashboard() {
                 );
               })}
             </div>
-            {picked && (
+            {picked && answerResult && (
               <p className="mt-3" style={{ fontSize: 16 }}>
-                {picked === question.correct_answer ? `${t("✅ Correct!")} ` : `${t("❌ Not quite.")} `}
-                {t(question.explanation)}
+                {answerResult.was_correct ? `${t("✅ Correct!")} ` : `${t("❌ Not quite.")} `}
+                {t(answerResult.explanation)}
               </p>
             )}
             <Link to="/learn" className="btn-base btn-outline w-full mt-3">{t("See All Questions")}</Link>

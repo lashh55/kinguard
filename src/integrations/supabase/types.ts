@@ -716,6 +716,13 @@ export type Database = {
         Args: { _alert_id: string; _happened_before: boolean }
         Returns: boolean
       }
+      check_quiz_answer: {
+        Args: { _answer: string; _question_id: string }
+        Returns: {
+          explanation: string
+          was_correct: boolean
+        }[]
+      }
       claim_sos: { Args: { _id: string }; Returns: undefined }
       delete_my_account: {
         Args: Record<PropertyKey, never>
@@ -762,6 +769,17 @@ export type Database = {
           full_name: string
           link_id: string
           relationship_label: string
+        }[]
+      }
+      get_quiz_questions: {
+        Args: { _limit?: number; _rotation_group: number }
+        Returns: {
+          answer_a: string
+          answer_b: string
+          answer_c: string
+          answer_d: string
+          id: string
+          question_text: string
         }[]
       }
       get_scam_repeat_contact_question: {

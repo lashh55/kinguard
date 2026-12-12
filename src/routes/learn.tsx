@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { LearnScoreCard } from "@/components/LearnScoreCard";
 import { BadgeCelebration, useBadgeQueue, useNotifyGuardiansOfBadge } from "@/components/BadgeCelebration";
 import { applyAnswer, applyPerfectWeek, normalizeStats } from "@/lib/badges";
+import { fetchQuizQuestions, submitQuizAnswer, type QuizAnswerResult, type QuizLetter, type QuizQuestion } from "@/lib/quiz";
 import challengeIcon from "@/assets/learn-icons/icon-challenge-calendar-badge.png.asset.json";
 import watchIcon from "@/assets/learn-icons/icon-watch-learn-clapper-badge.png.asset.json";
 import capIcon from "@/assets/learn-icons/icon-graduation-cap.png.asset.json";
@@ -74,14 +75,6 @@ const VIDEOS = [
     dEs: "Si un interés amoroso en línea le pide dinero, es una estafa, sin importar lo convincente que sea la historia.",
     url: "https://consumer.ftc.gov/media/video-0119-online-romance-imposter-scams" },
 ];
-
-type Question = {
-  id: string;
-  question_text: string;
-  answer_a: string; answer_b: string; answer_c: string; answer_d: string;
-  correct_answer: "a" | "b" | "c" | "d";
-  explanation: string;
-};
 
 function LearnScreen() {
   useRequireAccount();
@@ -326,9 +319,10 @@ function Videos() {
 function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newBadges"]) => void }) {
   const { profile } = useAuth();
   const { t } = useI18n();
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<QuizLetter | null>(null);
+  const [answerResult, setAnswerResult] = useState<QuizAnswerResult | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
 
   const group = useMemo(() => {
@@ -338,12 +332,8 @@ function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newB
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("quiz_questions")
-        .select("id,question_text,answer_a,answer_b,answer_c,answer_d,correct_answer,explanation")
-        .eq("rotation_group", group)
-        .limit(5);
-      setQuestions((data ?? []) as Question[]);
+      const { questions: safeQuestions } = await fetchQuizQuestions(group, 5);
+      setQuestions(safeQuestions);
     })();
   }, [group]);
 
@@ -357,17 +347,19 @@ function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newB
   }
   const q = questions[idx];
 
-  const choose = async (l: "a"|"b"|"c"|"d") => {
+  const choose = async (l: QuizLetter) => {
     if (picked || !profile) return;
     setPicked(l);
-    const wasCorrect = l === q.correct_answer;
+    const { result, error } = await submitQuizAnswer(q.id, l);
+    if (error || !result) {
+      setPicked(null);
+      toast.error(t("Something went wrong"));
+      return;
+    }
+    setAnswerResult(result);
+    const wasCorrect = result.was_correct;
     if (wasCorrect) setCorrectCount((c) => c + 1);
     track("quiz_answered", { question_id: q.id, was_correct: wasCorrect, source: "learn" });
-    await supabase.from("quiz_attempts").insert({
-      user_id: profile.id,
-      question_id: q.id,
-      was_correct: wasCorrect,
-    });
     if (profile.role !== "senior") return;
 
     const stats = normalizeStats(profile.challenge_stats);
@@ -388,6 +380,7 @@ function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newB
 
   const next = () => {
     setPicked(null);
+    setAnswerResult(null);
     setIdx((p) => Math.min(p + 1, questions.length - 1));
   };
 
@@ -401,10 +394,10 @@ function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newB
           {(["a","b","c","d"] as const).map((l) => {
             const txt = t(q[`answer_${l}` as const]);
             let style: React.CSSProperties = {};
-            if (picked) {
-              if (l === picked && l === q.correct_answer) style = { background: "#2ECC71", color: "#fff" };
-              else if (l === picked) style = { background: "#E74C3C", color: "#fff" };
-              else if (l === q.correct_answer) style = { background: "#2ECC71", color: "#fff", opacity: 0.85 };
+            if (answerResult && l === picked) {
+              style = answerResult.was_correct
+                ? { background: "#2ECC71", color: "#fff" }
+                : { background: "#E74C3C", color: "#fff" };
             }
             return (
               <button key={l} className="btn-base btn-sky w-full justify-start text-left" style={style} disabled={!!picked} onClick={() => choose(l)}>
@@ -413,11 +406,11 @@ function Quiz({ onBadges }: { onBadges: (b: ReturnType<typeof applyAnswer>["newB
             );
           })}
         </div>
-        {picked && (
+        {picked && answerResult && (
           <>
             <p className="mt-3" style={{ fontSize: 17 }}>
-              {picked === q.correct_answer ? `${t("✅ Correct!")} ` : `${t("❌ Not quite.")} `}
-              {t(q.explanation)}
+              {answerResult.was_correct ? `${t("✅ Correct!")} ` : `${t("❌ Not quite.")} `}
+              {t(answerResult.explanation)}
             </p>
             {idx < questions.length - 1 && (
               <button className="btn-base btn-primary w-full mt-3" onClick={next}>{t("Next Question →")}</button>

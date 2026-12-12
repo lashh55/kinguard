@@ -59,3 +59,5 @@
 - [x] Add private optional repeated-contact follow-up with Yes/No/date only; simulated saved alert preview verifies EN/ES, Skip sends nothing, Yes reassurance and No dismissal. Real access checks refuse unauthorized answers and signed-out reads; valid response persistence not exercised with a real alert.
 
 - [x] Add exact bilingual Faith QR-code guidance and QR payment/verification/delivery warnings; 34 rule tests pass, real Faith replies verified EN/ES, build OK. No real forwarded-email delivery exercised; unpublished.
+
+- [ ] Protect quiz answer keys: signed-in safe question reads, server-side answer checking, admin-only writes, anonymous denial, and unchanged Knowledge Tree scoring.
