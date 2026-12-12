@@ -55,5 +55,7 @@
 - [x] Verify all seven tips render in English and Spanish on desktop and phone width with no page errors.
 - [x] Build KinGuard Helper (Faith) floating chat: bilingual, safety rules, 30 msg/hour limit, no persistence, Privacy note; verified EN/ES answers and SSN refusal live.
 
-- [ ] Add bilingual Faith response guidance and personal-detail warning detection.
-- [ ] Add private optional repeated-contact follow-up with Yes/No/date only and verify both languages and privacy.
+- [x] Add bilingual Faith response guidance and personal-detail warning detection; rule tests pass and real Faith replies checked for personal details, CFPB and online orders.
+- [x] Add private optional repeated-contact follow-up with Yes/No/date only; simulated saved alert preview verifies EN/ES, Skip sends nothing, Yes reassurance and No dismissal. Real access checks refuse unauthorized answers and signed-out reads; valid response persistence not exercised with a real alert.
+
+- [x] Add exact bilingual Faith QR-code guidance and QR payment/verification/delivery warnings; 34 rule tests pass, real Faith replies verified EN/ES, build OK. No real forwarded-email delivery exercised; unpublished.

@@ -1,5 +1,21 @@
 import { describe, expect, it } from "bun:test";
-import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, personalDetailsWarning, seasonalWarnings } from "../src/lib/scamEmailRules";
+import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, personalDetailsWarning, qrCodeWarning, seasonalWarnings } from "../src/lib/scamEmailRules";
+
+describe("QR-code request warnings", () => {
+  for (const phrase of ["Scan this QR code to pay", "Use the QR code to verify", "QR code: confirm delivery details", "Escanee el código QR para pagar", "Código QR: verifique sus datos", "Confirme los datos de entrega con este código QR"]) {
+    it(`warns in both languages: ${phrase}`, () => {
+      expect(qrCodeWarning(phrase)).toBe(true);
+      const result = applySeasonalRules({ score: 10, urgency: "low", flags: [], flags_es: [] }, phrase);
+      expect(result.flags).toHaveLength(1);
+      expect(result.flags_es).toHaveLength(1);
+      expect(result.score).toBe(10);
+    });
+  }
+  it("does not flag a QR code without a payment or verification request", () => {
+    expect(qrCodeWarning("Here is the QR code you requested for the museum audio tour.")).toBe(false);
+    expect(qrCodeWarning("Your delivery is on its way.")).toBe(false);
+  });
+});
 
 describe("personal details are warning signs, not trust signs", () => {
   for (const phrase of ["we already have your information", "Your name is Alex. Your age: 72. Your address: 10 Example Street", "Ya tenemos su información", "Su nombre es Alex. Usted tiene 72 años. Su dirección: Calle Ejemplo"]) {
