@@ -14,6 +14,7 @@ import { PasswordStrengthMeter } from "@/components/PasswordStrengthMeter";
 import { generatePassphrase } from "@/lib/passphrase";
 import { BrandIcon, KinGuardShield } from "@/components/KinGuardIcon";
 import { SponsorRequestCard } from "@/components/SponsorRequest";
+import { GuardianPermissions } from "@/components/GuardianPermissions";
 
 export const Route = createFileRoute("/")({
   head: () => pageHead("Protecting the people you love", "Start your KinGuard protection or sign in to check suspicious messages and connect with guardians."),
@@ -406,6 +407,7 @@ function GuardianForm({ onLinked, onBack }: { onLinked: () => void; onBack: () =
           <FormRow label={t("Invite code")} hint={t("Ask the person you want to protect for their invite code. They must create their account first.")}>
             <input className="invite-code input-large uppercase tracking-widest" required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
           </FormRow>
+          <GuardianPermissions />
         </>
       )}
       {err && (
@@ -468,6 +470,7 @@ function InviteCodeView({ code, onContinue }: { code: string; onContinue: () => 
       <p className="text-sm" style={{ color: "var(--color-muted-foreground)" }}>
         {t("Share this with up to 3 people you trust. Each can link to you with this same code.")}
       </p>
+      <GuardianPermissions />
       <SponsorRequestCard />
       <button className="btn-base btn-primary w-full" onClick={handleContinue} disabled={busy}>
         {busy ? (

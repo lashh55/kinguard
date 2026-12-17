@@ -61,3 +61,5 @@
 - [x] Add exact bilingual Faith QR-code guidance and QR payment/verification/delivery warnings; 34 rule tests pass, real Faith replies verified EN/ES, build OK. No real forwarded-email delivery exercised; unpublished.
 
 - [x] Protect quiz answer keys: signed-in safe question reads, server-side answer checking, admin-only writes and anonymous denial. Live test confirmed quiz loading, 0→1 Knowledge Tree score, no correct-answer field in network responses, and denied signed-out reads/non-admin writes; 36 tests pass and build OK.
+
+- [x] Add Faith support-number, verification-code and guardian-permission answers; high-risk email rules for code sharing, digital wallets and toll/postage links; guardian permissions wording on invite code screens, guardian sign-up and Privacy & Safety (EN/ES). 47 tests pass; Faith replies and Privacy/sign-up wording verified EN/ES at desktop and phone width. Senior invite code screens (after sign-up, Profile) not opened in a browser; unpublished.

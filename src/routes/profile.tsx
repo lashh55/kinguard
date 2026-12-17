@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics";
 import { generatePassphrase } from "@/lib/passphrase";
 import { NameFields, formatName, isValidName } from "@/components/NameFields";
 import { SponsorRequestCard } from "@/components/SponsorRequest";
+import { GuardianPermissions } from "@/components/GuardianPermissions";
 import { Button } from "@/components/ui/button";
 import { FamilyCodeDefinition, FamilyCodeGuidance, FamilyCodeWarning } from "@/components/FamilyCodeGuidance";
 import {
@@ -293,6 +294,7 @@ function ProfileScreen() {
               <p className="text-sm mt-2" style={{ color: "var(--color-muted-foreground)" }}>
                 {t("Share this with up to 3 people you trust. Each can link to you with this same code.")}
               </p>
+              <GuardianPermissions className="mt-2" />
               <button
                 type="button"
                 className="btn-secondary w-full mt-3"

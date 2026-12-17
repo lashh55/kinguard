@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, personalDetailsWarning, qrCodeWarning, seasonalWarnings } from "../src/lib/scamEmailRules";
+import { applySeasonalRules, inspectEmailLinks, isGovernmentAddress, digitalWalletWarning, personalDetailsWarning, qrCodeWarning, seasonalWarnings, tollOrPostageWarning, verificationCodeWarning } from "../src/lib/scamEmailRules";
 
 describe("QR-code request warnings", () => {
   for (const phrase of ["Scan this QR code to pay", "Use the QR code to verify", "QR code: confirm delivery details", "Escanee el código QR para pagar", "Código QR: verifique sus datos", "Confirme los datos de entrega con este código QR"]) {
@@ -87,5 +87,40 @@ describe("real email destinations", () => {
   });
   it("excludes executable schemes and duplicate destinations", () => {
     expect(inspectEmailLinks("", '<a href="javascript:alert(1)">Government</a><a href="https://example.com/a">One</a><a href="https://example.com/a">Two</a>').links).toHaveLength(1);
+  });
+});
+describe("high-risk code, wallet and toll or postage requests", () => {
+  const base = { score: 10, urgency: "low" as const, flags: [], flags_es: [] };
+  for (const phrase of [
+    "Please reply with the verification code we just texted you.",
+    "Read me the 6-digit code to confirm your identity",
+    "Comparta el código de verificación que le enviamos",
+    "Add your card to Apple Pay to keep your account active.",
+    "Agregue su tarjeta a su billetera digital para verificarla",
+    "You have an unpaid toll. Pay now at https://tolls.example.com",
+    "Scan the QR code to pay the postage fee for your package",
+    "Tiene un peaje pendiente. Pague en este enlace.",
+  ]) {
+    it(`enforces high risk in both languages: ${phrase}`, () => {
+      const result = applySeasonalRules(base, phrase);
+      expect(result.score).toBe(75);
+      expect(result.urgency).toBe("high");
+      expect(result.flags.length).toBe(result.flags_es.length);
+      expect(result.flags.length).toBeGreaterThan(0);
+    });
+  }
+  it("treats a toll request with a hidden email link as high risk", () => {
+    expect(tollOrPostageWarning("Your toll payment is due. Pay here.", true)).toBe(true);
+    expect(applySeasonalRules(base, "Your toll payment is due. Pay here.", true).score).toBe(75);
+  });
+  it("preserves a critical result", () => {
+    expect(applySeasonalRules({ ...base, score: 95, urgency: "critical" }, "Reply with your security code").urgency).toBe("critical");
+  });
+  it("does not flag safety reminders or ordinary messages", () => {
+    expect(verificationCodeWarning("Your verification code is 123456. Never share this code with anyone.")).toBe(false);
+    expect(verificationCodeWarning("Nunca comparta su código de verificación.")).toBe(false);
+    expect(digitalWalletWarning("Your new card is on its way.")).toBe(false);
+    expect(tollOrPostageWarning("Your toll receipt is attached.")).toBe(false);
+    expect(applySeasonalRules(base, "Your order will arrive tomorrow.").score).toBe(10);
   });
 });

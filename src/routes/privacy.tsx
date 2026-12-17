@@ -2,6 +2,7 @@ import { NeverNotice } from "@/components/NeverNotice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenShell } from "@/components/ScreenShell";
 import { GuardianDisclaimer } from "@/components/GuardianDisclaimer";
+import { GuardianPermissions } from "@/components/GuardianPermissions";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
@@ -97,6 +98,7 @@ function PrivacyPage() {
 
       <Section title={t("Guardian System & Trust")} bg="#DFC18F">
         <div className="mb-4"><GuardianDisclaimer /></div>
+        <GuardianPermissions className="mb-4" />
         <ul className="list-disc pl-5 space-y-1">
           <li>{es ? "Máximo de 3 guardianes por adulto mayor" : "Maximum 3 guardians per senior"}</li>
           <li>{t("Only the senior can invite guardians")}</li>
